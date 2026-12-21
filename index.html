@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5367e8">
+<title>Grade 12 Biology Online Quiz</title>
+<style>
+:root{--blue:#5367e8;--ink:#182033;--muted:#68738b;--line:#dce1ef;--bg:#edf1ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#5367e8,#7659d9);color:white;padding:28px 18px 34px;border-radius:0 0 28px 28px}
+.head{max-width:760px;margin:auto}
+h1{font-size:25px;margin:0 0 8px}
+header p{margin:0;opacity:.92;font-size:14px}
+main{max-width:760px;margin:-10px auto 40px;padding:0 14px}
+.status{display:flex;justify-content:space-between;color:#58627a;font-weight:700;margin:20px 4px 12px}
+.track{height:9px;background:#dce3ff;border-radius:20px;overflow:hidden;margin:0 4px 18px}
+.fill{height:100%;width:0;background:var(--blue);transition:width .2s}
+.card{background:white;border:1px solid #e7eaf4;border-radius:22px;padding:22px 20px;margin:16px 0;box-shadow:0 8px 22px #293b7910}
+.qtitle{font-size:19px;line-height:1.45;font-weight:750;margin:0 0 17px}
+.opt{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:16px;padding:13px 14px;margin:10px 0;min-height:57px;cursor:pointer;font-size:16px;line-height:1.35;transition:.15s}
+.opt input{accent-color:var(--blue);width:19px;height:19px;flex:none}
+.opt:has(input:checked){border-color:var(--blue);background:#f3f5ff}
+.opt.correct{border-color:#1b9a65;background:#effbf5}
+.opt.wrong{border-color:#d94a56;background:#fff2f3}
+.feedback{font-size:14px;font-weight:700;margin-top:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+button{border:0;border-radius:14px;padding:15px 20px;font-size:16px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white;flex:1}
+.secondary{background:white;color:#35405a;border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:not-allowed}
+#result{display:none;background:white;border-radius:22px;padding:24px;margin:18px 0;box-shadow:0 8px 22px #293b7910}
+.score{font-size:36px;color:var(--blue);font-weight:800;margin:6px 0}
+.small{font-size:14px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 20px 28px}
+@media(min-width:600px){.card{padding:26px 28px}.qtitle{font-size:21px}.opt{font-size:17px;padding:15px 16px}}
+</style>
+</head>
+<body>
+<header><div class="head"><h1>Grade 12 Biology Quiz</h1><p>Choose the best answer for each question.</p></div></header>
+<main>
+  <div class="status"><span id="answered">0 of 88 answered</span><span id="total">88 questions</span></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div id="quiz"></div>
+  <div class="actions">
+    <button class="primary" id="finish">Submit answers</button>
+    <button class="secondary" id="reset">Start again</button>
+  </div>
+  <section id="result">
+    <h2>Your result</h2><div class="score" id="score"></div>
+    <p id="summary"></p><p class="small">Correct answers are highlighted in green. Your selected incorrect answers are highlighted in red.</p>
+  </section>
+</main>
+<footer>Grade 12 Biology • Practice quiz</footer>
+<script>
+const questions = [["Which statement is NOT true about fungal reproduction?", ["Both sexual and asexual reproduction involve sporulation.", "Opposite mating types come together and genetically similar nuclei fuse.", "Asexual reproduction produces genetically identical spores by mitosis.", "Many asexual spores develop within a sporangium."], 1], ["Which prokaryotic structure is NOT correctly paired with its function?", ["Mesosome — site where DNA is condensed and replicated.", "Flagellum — provides motility.", "Glycocalyx — helps with adhesion and receptor functions.", "Pilus — can help transfer DNA to another cell."], 0], ["Protozoa engulf food mainly by the process of:", ["Phagocytosis", "Pinocytosis", "Exocytosis", "Diffusion"], 0], ["The cell wall of a bacterial cell is mainly made of:", ["Cellulose", "Chitin", "Peptidoglycan", "Starch"], 2], ["Why can a Gram-negative bacterium not retain crystal violet?", ["It has a thin peptidoglycan layer.", "It has a thick peptidoglycan layer.", "It contains no cell membrane.", "It has no cell wall."], 0], ["Leishmaniasis is transmitted by the bite of a:", ["Sandfly", "Domestic cat", "Tsetse fly", "Anopheles mosquito"], 0], ["Which statement about protozoa is incorrect?", ["They have a true nucleus.", "They are eukaryotic.", "They are mostly microscopic.", "They are prokaryotic."], 3], ["Which fungal disease may be transmitted through sexual contact?", ["Tinea", "Mycoses", "Aspergillosis", "Candidiasis"], 3], ["Disease of the hair, scalp, eyelashes and eyebrows is commonly called:", ["Tinea capitis", "Tinea pedis", "Tinea corporis", "Tinea unguium"], 0], ["Which of the following is acellular?", ["Eubacteria", "Archaea", "Fungi", "Virus"], 3], ["Which group of archaea grows best in cold environments?", ["Extreme halophiles", "Methanogens", "Psychrophiles", "Thermophiles"], 2], ["What is the electron source for chemolithotrophic microbes?", ["Organic donor", "Inorganic electron donor", "Light", "Carbon dioxide"], 1], ["What color do Gram-negative bacteria retain after Gram staining?", ["Purple", "Pink", "Yellow", "Violet"], 1], ["Which microbe cannot be cultured on ordinary nutrient medium?", ["Bacteria", "Fungi", "Virus", "Algae"], 2], ["Which bacteria are spherical in shape?", ["Bacilli", "Cocci", "Spirochetes", "Spirilla"], 1], ["Which bacterial structure is involved in conjugation?", ["Flagellum", "Capsule", "Pilus", "Peroxisome"], 2], ["What is the counterstain used in Gram staining?", ["Ethanol", "Iodine", "Crystal violet", "Safranin"], 3], ["What is the primary stain used in Gram staining?", ["Ethanol", "Iodine", "Crystal violet", "Safranin"], 2], ["Which bacterial structure is used for locomotion?", ["Pilus", "Endospore", "Flagellum", "Capsule"], 2], ["What is the role of the sex pilus in bacterial conjugation?", ["Transfer of genetic material", "Attachment to surfaces only", "DNA replication", "Locomotion"], 0], ["What is the main difference between asexual and sexual reproduction in bacteria?", ["Asexual reproduction involves binary fission; genetic exchange occurs in sexual processes.", "Sexual reproduction is always binary fission.", "Asexual reproduction requires two mating types.", "Bacteria reproduce sexually by making seeds."], 0], ["Which of the following microorganisms is prokaryotic?", ["Bacteria", "Protozoa", "Algae", "Fungi"], 0], ["Which is NOT a characteristic of Archaea?", ["Their cell wall lacks true peptidoglycan.", "They have a membrane-bound nucleus.", "They reproduce asexually.", "They are unicellular."], 1], ["Which is a useful aspect of fungi?", ["Causing ergotism", "Production of antibiotics", "Spoiling agricultural products", "Causing plant diseases"], 1], ["In bacterial conjugation:", ["Two bacterial cells connect and genetic material is transferred from one to the other.", "A bud grows and separates from the parent cell.", "DNA from a broken cell is taken up from the environment.", "A phage carries genes between bacterial cells."], 0], ["Bacteria that are autotrophs:", ["Do not require oxygen for respiration.", "Obtain organic compounds from other organisms.", "Manufacture their own organic molecules.", "Get nourishment only from dead organisms."], 2], ["Which is NOT a characteristic of true fungi?", ["They have a rigid cell wall mainly made of chitin.", "Most are filamentous.", "They all contain chlorophyll.", "They are eukaryotic."], 2], ["What are rod-shaped bacteria called?", ["Cocci", "Bacilli", "Spirilla", "Halophiles"], 1], ["Which group includes many thermophilic microorganisms?", ["Bacteria", "Archaea", "Spirochetes", "Cyanobacteria"], 1], ["Genetic recombination in bacteria can occur during:", ["Conjugation", "Binary fission", "Heterocyst formation", "Endospore production"], 0], ["Mycotoxicology is:", ["The study of fungal diseases in animals.", "The study of fungal toxins and their effects.", "The study of fungal genetics.", "The study of fungal structure."], 1], ["What is the name for illness in humans caused by fungal toxins?", ["Systemic mycoses", "Superficial mycoses", "Mycetism", "Mycotoxicosis"], 3], ["A unique feature of conjugation in Paramecium is:", ["Cell budding", "Production of spores", "Exchange of haploid micronuclei", "Formation of a zygote only"], 2], ["What makes viruses different from other microorganisms?", ["They possess both DNA and RNA.", "They are larger than other microorganisms.", "They have membrane-bound organelles.", "They cannot carry out metabolic processes on their own."], 3], ["Which does NOT belong to domain Archaea?", ["Methanogens", "Thermophiles", "Halophiles", "Bacteriophages"], 3], ["In the lysogenic cycle, phage DNA:", ["Immediately destroys the host cell.", "Integrates into the host genome.", "Becomes a bacterial plasmid in every case.", "Is converted into protein."], 1], ["Which is a unique feature of bacteriophages?", ["Ability to infect bacteria", "Lack of a protein coat", "Replication through binary fission", "They are not viruses"], 0], ["Normal microbiota are characterized by:", ["A protective role against pathogens", "Remaining unchanged throughout life", "Always causing disease", "Consisting only of harmful parasites"], 0], ["Peptidoglycan is found in the cell walls of:", ["Most viruses", "Most archaea", "All eukaryotes", "Most bacteria"], 3], ["Pasteurization is:", ["Sterilization of all medical instruments", "Killing every microorganism in food", "A process that reduces microbial load to a safer level, especially in liquids", "Freezing food to kill all microbes"], 2], ["Fungi that feed on decaying organic matter are called:", ["Parasites", "Mutualists", "Symbionts", "Saprophytes"], 3], ["Lichens are a symbiotic association between a fungus and:", ["An alga or cyanobacterium", "A plant root", "A nematode", "A protozoan"], 0], ["In mycorrhiza, a fungus lives in a symbiotic relationship with:", ["A virus", "A plant root", "A bacterium", "A slime mold"], 1], ["The sac-like structure on a hypha that produces sporangiospores is called:", ["Sporangium", "Conidia", "Basidiospores", "Gametes"], 0], ["A plasmid is:", ["A circular protein molecule", "A tiny bacterium", "Required by all bacteria for survival", "A small circular DNA molecule that may carry antibiotic-resistance genes"], 3], ["The capsid of a virus consists of:", ["Protein subunits", "Nucleic acid only", "Helical lipids", "Both RNA and DNA"], 0], ["Viruses that kill host cells during replication are associated with the:", ["Lysogenic cycle", "Lytic cycle", "Temperate state only", "Dormant bacterial cycle"], 1], ["All viruses have:", ["DNA", "RNA", "A protein coat (capsid)", "Both DNA and RNA"], 2], ["Fungi use all of the following modes of nutrition EXCEPT:", ["Photosynthesis", "Heterotrophic nutrition", "Saprophytic nutrition", "Symbiosis"], 0], ["Which is the correct sequence for Gram staining?", ["Crystal violet → safranin → ethanol → iodine", "Safranin → crystal violet → iodine → ethanol", "Crystal violet → iodine → ethanol decolorization → safranin", "Ethanol → iodine → safranin → crystal violet"], 2], ["Which part of the cell is mainly responsible for the Gram-positive and Gram-negative staining difference?", ["Cytoplasm", "Cell membrane", "Cell wall", "Nucleus"], 2], ["Which of the following is common to bacteria and plants?", ["Plasmid", "Flagellum", "Capsule", "Cell wall"], 3], ["Which pathogen is mismatched with its disease?", ["Protozoa — influenza", "Fungi — athlete's foot", "Viruses — measles", "Bacteria — pneumonia"], 0], ["Which infection is NOT caused by a bacterium?", ["Pneumonia", "Tuberculosis", "Cholera", "Candidiasis"], 3], ["The nitrogen-fixing bacteria that convert free nitrogen into ammonia include:", ["Rhizobium", "Pseudomonas", "Nitrosomonas", "Nitrobacter"], 0], ["Viruses that infect bacteria are called:", ["Insectivores", "Macrophages", "Bacteriophages", "T-helper cells"], 2], ["Which cannot be recycled in an ecosystem?", ["Carbon", "Energy", "Nitrogen", "Phosphorus"], 1], ["Saprophytic fungi:", ["Obtain nutrients from living organisms", "Feed on dead organic matter", "Are chemosynthetic", "Can photosynthesize"], 1], ["During the nitrogen cycle, nitrate is converted into nitrogen gas by:", ["Denitrifying bacteria", "Nitrogen-fixing bacteria", "Decomposers", "Nitrifying bacteria"], 0], ["Which bacterial structure can help a bacterium acquire an antibiotic-resistance gene?", ["Pilus", "Flagellum", "Capsule", "Plasmid"], 3], ["Which group decreases the amount of nitrogen in the soil by returning nitrogen to the atmosphere?", ["Nitrogen-fixing bacteria", "Ammonifying bacteria", "Denitrifying bacteria", "Nitrifying bacteria"], 2], ["Which process does NOT contribute to increasing atmospheric carbon dioxide?", ["Combustion", "Respiration", "Decomposition", "Photosynthesis"], 3], ["Which statement about Gram-positive bacteria is true?", ["They have an outer membrane.", "They stain pink.", "They stain purple.", "They have a thin peptidoglycan wall."], 2], ["Which organism is eukaryotic?", ["Cyanobacteria", "Amoeba", "Bacteria", "Viruses"], 1], ["Which organism is a prokaryote?", ["Paramecium", "Streptococcus", "Spirogyra", "Tapeworm"], 1], ["What is the main transmission route for cholera and typhoid fever?", ["Bites of animal vectors", "Sexual intercourse", "Drinking contaminated water", "Blood-to-blood contact"], 2], ["The individual filaments of a multicellular fungus are called:", ["Fungus", "Spores", "Hyphae", "Hydra"], 2], ["Which technique is used to clean a surface where someone is sick?", ["Antiseptic", "Disinfectant", "Autoclave", "Antibiotics"], 1], ["Which practice should be followed when using medicine?", ["Take more than prescribed.", "Take less than prescribed.", "Stop as soon as you feel healthy.", "Follow the instructions given by a health professional."], 3], ["Which group of archaea contains strict anaerobes?", ["Extreme alkalophiles", "Extreme thermophiles", "Extreme halophiles", "Methanogens"], 3], ["Why are fungi important decomposers?", ["They produce many spores.", "They grow in many environments.", "They produce mycelia.", "They recycle carbon and inorganic minerals."], 3], ["Which reproductive mode is NOT involved in archaea?", ["Budding", "Fragmentation", "Conjugation", "Binary fission"], 2], ["Which statement does NOT describe true fungi?", ["They lack chlorophyll.", "They may reproduce sexually or asexually.", "They are eukaryotic.", "They all have septate hyphae."], 3], ["A fungal infection affecting nails and skin is classified as:", ["Systemic mycosis", "Mycetismus", "Superficial mycosis", "Mycotoxicosis"], 2], ["Which fungal phylum forms important symbiotic relationships with plant roots?", ["Ascomycota", "Zygomycota", "Basidiomycota", "Glomeromycota"], 3], ["The wall dividing individual cells in a fungal filament is called a:", ["Thallus", "Hypha", "Mycelium", "Septum"], 3], ["Hyphae growing together form a mass called the:", ["Mycelium", "Basidium", "Flagellum", "Sporangium"], 0], ["Which fungal phylum is wrongly matched with its example?", ["Ascomycota — Saccharomyces cerevisiae", "Basidiomycota — mushroom", "Zygomycota — water mold", "Glomeromycota — mycorrhizal fungi"], 2], ["Which fungal toxin is produced by Aspergillus flavus and Aspergillus parasiticus?", ["Aflatoxin", "Mycetism", "Ergot", "Endotoxin"], 0], ["Which is the correct statement about bacterial cell structures?", ["Endotoxin is a cell-wall component of Gram-positive bacteria.", "The bacterial cell wall contains peptidoglycan.", "Gram-negative bacteria have a thick peptidoglycan layer.", "Bacterial DNA forms plasmids with histone proteins."], 1], ["Which bacterial group is incorrectly matched with its shape?", ["Bacilli — rod-shaped", "Cocci — spherical", "Staphylococci — spiral-shaped", "Spirochetes — corkscrew-shaped"], 2], ["Which statement about Eubacteria and Archaea is correct?", ["Both are unicellular prokaryotes.", "Both have a membrane-bound nucleus.", "Archaea have true peptidoglycan.", "Archaea have unbranched membrane lipids."], 0], ["Which statement is NOT true about nitrogen-fixing bacteria?", ["They convert nitrogen gas into ammonium ions.", "They break down nitrate ions into ammonium ions.", "They play a vital role in the nitrogen cycle.", "They are often found in legume root nodules."], 1], ["Which statement is true of binary fission in bacteria?", ["A bud emerges from the parent cell.", "The cell elongates, DNA is replicated, and then the cell divides.", "It produces genetically non-identical daughter cells.", "The organism breaks into many fragments."], 1], ["Which bacterial disease is NOT usually food- and water-borne?", ["Pertussis (whooping cough)", "Salmonellosis", "Cholera", "Shigellosis"], 0], ["Which of the following is NOT a characteristic feature of fungi?", ["Most are multicellular.", "All are heterotrophs.", "Most are filamentous.", "Some are prokaryotic."], 3], ["Which statement about fungi is incorrect?", ["A multicellular fungus has a body called a mycelium.", "Hyphae are joined together to form mycelia.", "Most fungi are multicellular.", "Fungi have no environmental benefit."], 3], ["An organism that uses organic molecules as its source of carbon, electrons and energy is a:", ["Chemolithoautotroph", "Chemoorganoheterotroph", "Photoorganoheterotroph", "Photolithoautotroph"], 1]];
+const quiz=document.getElementById('quiz');
+const answered=document.getElementById('answered');
+const fill=document.getElementById('fill');
+const result=document.getElementById('result');
+let submitted=false;
+function render(){
+ quiz.innerHTML='';
+ questions.forEach((q,i)=>{
+  const card=document.createElement('section');card.className='card';card.id='q'+i;
+  const title=document.createElement('h2');title.className='qtitle';title.textContent=(i+1)+'. '+q[0];card.appendChild(title);
+  q[1].forEach((option,j)=>{
+   const label=document.createElement('label');label.className='opt';label.dataset.q=i;label.dataset.a=j;
+   const input=document.createElement('input');input.type='radio';input.name='q'+i;input.value=j;
+   input.addEventListener('change',updateProgress);
+   const text=document.createElement('span');text.textContent=String.fromCharCode(65+j)+') '+option;
+   label.append(input,text);card.appendChild(label);
+  });
+  const fb=document.createElement('div');fb.className='feedback';fb.id='fb'+i;card.appendChild(fb);
+  quiz.appendChild(card);
+ });
+ updateProgress();
+}
+function updateProgress(){
+ let n=0;
+ questions.forEach((q,i)=>{if(document.querySelector('input[name="q'+i+'"]:checked'))n++;});
+ answered.textContent=n+' of '+questions.length+' answered';
+ fill.style.width=(n/questions.length*100)+'%';
+}
+function submit(){
+ if(submitted)return;
+ submitted=true;
+ let correct=0,done=0;
+ questions.forEach((q,i)=>{
+  const selected=document.querySelector('input[name="q'+i+'"]:checked');
+  if(selected)done++;
+  if(selected && Number(selected.value)===q[2])correct++;
+  document.querySelectorAll('#q'+i+' input').forEach(inp=>{
+   inp.disabled=true;
+   const label=inp.closest('.opt'), val=Number(inp.value);
+   if(val===q[2])label.classList.add('correct');
+   if(selected && inp===selected && val!==q[2])label.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb'+i);
+  fb.textContent='Correct answer: '+String.fromCharCode(65+q[2])+') '+q[1][q[2]];
+  fb.style.color=selected && Number(selected.value)===q[2]?'#168254':'#b23b48';
+ });
+ const percent=Math.round(correct/questions.length*100);
+ document.getElementById('score').textContent=correct+' / '+questions.length+' ('+percent+'%)';
+ document.getElementById('summary').textContent='You answered '+done+' of '+questions.length+' questions. You got '+correct+' correct and '+(questions.length-correct)+' incorrect or unanswered.';
+ result.style.display='block';
+ document.getElementById('finish').disabled=true;
+ result.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function resetQuiz(){
+ submitted=false;result.style.display='none';document.getElementById('finish').disabled=false;render();window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('finish').addEventListener('click',submit);
+document.getElementById('reset').addEventListener('click',resetQuiz);
+render();
+</script>
+</body></html>
